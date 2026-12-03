@@ -86,17 +86,18 @@
         });
     }
 
-    function renderTask(ticket, task) {
+    function renderTask(ticket, task, number) {
         const key = taskKey(ticket.id, task.id), prefix = `prob-task-${ticket.id}-${task.id}`;
         const card = node('div', 'task-card'); card.dataset.probTask = key;
         const header = node('div', 'task-header'), label = node('label', 'prob-task-label');
         const checkbox = node('input'); checkbox.type = 'checkbox'; checkbox.id = `${prefix}-done`;
-        checkbox.setAttribute('aria-label', `Отметить задачу ${task.id} решённой`);
-        const title = node('span', 'task-title', `${task.id}. ${task.title}`);
+        checkbox.setAttribute('aria-label', `Отметить задачу ${number} решённой`);
+        const title = node('span', 'task-title', `${number}. ${task.title}`);
         label.append(checkbox, title); header.append(label);
         const content = node('div', 'task-content');
         const slideLabel = typeof task.slide === 'number' ? 'слайд' : 'слайды';
-        content.append(node('div', 'prob-note', `По заданию презентации Солодушкина · ${slideLabel} ${task.slide}`));
+        const source = task.optional ? 'Авторское упражнение по материалу лекции' : 'Аналог задачи из презентации Солодушкина';
+        content.append(node('div', 'prob-note', `${source} · ${slideLabel} ${task.slide}`));
         const condition = node('div', 'task-demand'); condition.innerHTML = task.condition;
         content.append(condition);
         const form = node('form', 'prob-answer-form'); form.noValidate = true;
@@ -154,9 +155,21 @@
         const container = host.querySelector('#probability-practice-tasks');
         const ticket = tickets.find(t => t.id === selected), tasks = ticket.practice || [];
         container.replaceChildren(node('h2', 'prob-practice-heading', `Практика к билету № ${ticket.id}`));
-        if (tasks.length) tasks.forEach(task => container.append(renderTask(ticket, task)));
-        else container.append(node('p', 'prob-note', 'Задачи к этому билету пока не добавлены.'));
-        window.typesetKaTeX?.([container]); updateStats();
+        if (!tasks.length) container.append(node('p', 'prob-note', 'Задачи к этому билету пока не добавлены.'));
+        const mainCards = tasks.filter(task => !task.optional).map((task, index) => renderTask(ticket, task, index + 1));
+        container.append(...mainCards);
+        const optionalTasks = tasks.filter(task => task.optional);
+        if (optionalTasks.length) {
+            const details = node('details');
+            details.append(node('summary', '', 'Необязательная тренировка'));
+            const optionalCards = optionalTasks.map((task, index) => renderTask(ticket, task, mainCards.length + index + 1));
+            details.append(...optionalCards);
+            details.addEventListener('toggle', () => {
+                if (details.open) window.typesetKaTeX?.(optionalCards);
+            });
+            container.append(details);
+        }
+        window.typesetKaTeX?.(mainCards); updateStats();
     }
 
     function render(root, courseTickets, ticketId) {

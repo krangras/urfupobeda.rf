@@ -34,7 +34,11 @@ module.exports = async ({evaluate:e,call,waitFor,assert}) => {
   await e("document.getElementById('prob-task-1-2-answer').value='29';document.getElementById('prob-task-1-2-answer').dispatchEvent(new Event('input',{bubbles:true}))");
   assert.equal(await e("document.querySelector('[data-prob-stat=solved]').textContent"),'1','Editing clears outdated correctness');
   await e("ProbabilityCourse.open('practice',2)");
-  assert.equal(await e("document.querySelectorAll('#probability-practice-tasks .task-card').length"),11);
+  assert.deepEqual(await e("Array.from(document.querySelectorAll('#probability-practice-tasks > .task-card'), card => card.dataset.probTask)"), ['2:2','2:6','2:7','2:8','2:9','2:10','2:11']);
+  assert.deepEqual(await e("Array.from(document.querySelectorAll('#probability-practice-tasks details:not([open]) .task-card'), card => card.dataset.probTask)"), ['2:1','2:3','2:4','2:5']);
+  assert.deepEqual(await e("Array.from(document.querySelectorAll('#probability-practice-tasks .task-title'), title => parseInt(title.textContent, 10))"), [1,2,3,4,5,6,7,8,9,10,11]);
+  assert.match(await e("document.querySelector('[data-prob-task=\\\"2:2\\\"] .prob-note').textContent"), /Аналог задачи из презентации Солодушкина/);
+  assert.match(await e("document.querySelector('[data-prob-task=\\\"2:4\\\"] .prob-note').textContent"), /Авторское упражнение/);
   await e("document.getElementById('prob-task-2-2-answer').value='36';document.querySelector('[data-prob-task=\\\"2:2\\\"] form').requestSubmit()");
   assert.ok((await e("document.getElementById('prob-task-2-2-feedback').textContent")).includes('Верно'));
   await e("ProbabilityCourse.open('practice',3)");

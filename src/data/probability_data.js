@@ -233,11 +233,11 @@ $$P(A_1\cap A_2\cap\cdots\cap A_{n-1})>0.$$
                     condition: '<p>Сколько существует слов длины 7 из букв <code>a</code>, <code>b</code>, <code>c</code>, если буквы <code>a</code> и <code>b</code> не могут стоять рядом друг с другом? Повторения разрешены.</p>' }
             ] },
             { ...ticket(2, 'Вероятность события, вероятностная мера, свойства вероятности и формула включения-исключения', 'Написан'), content: secondTicketContent, practice: [
-                { id: 1, title: 'Классическая вероятность', slide: 9, type: 'integer', answer: 60,
+                { id: 1, title: 'Классическая вероятность', slide: 9, optional: true, type: 'integer', answer: 60,
                     condition: '<p>Автомат равновероятно выбирает карточку с номером от 1 до 30. Какова вероятность того, что номер окажется чётным или кратным 5? Введите ответ в процентах без знака %.</p>' },
                 { id: 2, title: 'Геометрическая вероятность', slide: 10, type: 'integer', answer: 36,
                     condition: '<p>Два техника независимо и равномерно прибывают в мастерскую между 9:00 и 10:00. Каждый готов ждать другого 12 минут. Какова вероятность их встречи? Введите ответ в процентах без знака %.</p>' },
-                { id: 3, title: 'Проверка вероятностной меры', slide: 19, type: 'boolean', answer: false, requireReason: true,
+                { id: 3, title: 'Проверка вероятностной меры', slide: 19, optional: true, type: 'boolean', answer: false, requireReason: true,
                     condition: r`<p>Для пространства $\Omega=\{1,2,3\}$ заданы значения:</p>
 $$\begin{aligned}
 \mu(\{1\})&=0{,}2\\
@@ -246,9 +246,9 @@ $$\begin{aligned}
 \mu(\Omega)&=1
 \end{aligned}$$
 <p>Может ли такая функция быть вероятностной мерой? Обоснуй ответ.</p>` },
-                { id: 4, title: 'Свойства вероятности', slide: 21, type: 'integer', answer: 44,
+                { id: 4, title: 'Свойства вероятности', slide: 21, optional: true, type: 'integer', answer: 44,
                     condition: r`<p>Событие $B$ — заказ завершён, $A$ — заказ завершён в день создания. Известно, что $A\subseteq B$, $P(B)=72\%$, $P(A)=28\%$. Найди вероятность $P(B\setminus A)$. Введите ответ в процентах без знака %.</p>` },
-                { id: 5, title: 'Включения–исключения для трёх событий', slide: 22, type: 'integer', answer: 90,
+                { id: 5, title: 'Включения–исключения для трёх событий', slide: 22, optional: true, type: 'integer', answer: 90,
                     condition: r`<p>Система отслеживает перегрев $A$, вибрацию $B$ и утечку $C$. Известно:</p>
 $$\begin{gathered}
 P(A)=55\%,\ P(B)=46\%,\ P(C)=38\%\\
