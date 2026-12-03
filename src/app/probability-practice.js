@@ -95,7 +95,8 @@
         const title = node('span', 'task-title', `${task.id}. ${task.title}`);
         label.append(checkbox, title); header.append(label);
         const content = node('div', 'task-content');
-        content.append(node('div', 'prob-note', `По заданию презентации Солодушкина · слайд ${task.slide}`));
+        const slideLabel = typeof task.slide === 'number' ? 'слайд' : 'слайды';
+        content.append(node('div', 'prob-note', `По заданию презентации Солодушкина · ${slideLabel} ${task.slide}`));
         const condition = node('div', 'task-demand'); condition.innerHTML = task.condition;
         content.append(condition);
         const form = node('form', 'prob-answer-form'); form.noValidate = true;

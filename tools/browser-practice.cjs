@@ -30,10 +30,14 @@ module.exports = async ({evaluate:e,call,waitFor,assert}) => {
   await e(`applyBackup(${JSON.stringify(backup)})`);
   assert.equal(await e("document.querySelector('[data-prob-stat=solved]').textContent"),'2');
   assert.equal(await e("_getProgressStats().probability_practice_done"),2);
-  assert.equal(await e("_getProgressStats().probability_practice_total"),10);
+  assert.equal(await e("_getProgressStats().probability_practice_total"),21);
   await e("document.getElementById('prob-task-1-2-answer').value='29';document.getElementById('prob-task-1-2-answer').dispatchEvent(new Event('input',{bubbles:true}))");
   assert.equal(await e("document.querySelector('[data-prob-stat=solved]').textContent"),'1','Editing clears outdated correctness');
   await e("ProbabilityCourse.open('practice',2)");
+  assert.equal(await e("document.querySelectorAll('#probability-practice-tasks .task-card').length"),11);
+  await e("document.getElementById('prob-task-2-2-answer').value='36';document.querySelector('[data-prob-task=\\\"2:2\\\"] form').requestSubmit()");
+  assert.ok((await e("document.getElementById('prob-task-2-2-feedback').textContent")).includes('Верно'));
+  await e("ProbabilityCourse.open('practice',3)");
   assert.equal(await e("document.querySelectorAll('#probability-practice-tasks .task-card').length"),0);
   assert.ok((await e("document.getElementById('probability-practice-tasks').textContent")).includes('пока не добавлены'));
   await e("ProbabilityCourse.open('practice',1)");

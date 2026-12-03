@@ -8,7 +8,7 @@ vm.runInContext(read('src/data/probability_data.js')+'\nthis.course=PROBABILITY_
 vm.runInContext(read('src/app/probability-practice.js').replace('window.ProbabilityPractice = {','window.practiceTest = {checkAnswer}; window.ProbabilityPractice = {'),context);
 const api = context.window.ProbabilityPractice, check = context.window.practiceTest.checkAnswer;
 const tasks = context.course.tickets[0].practice;
-assert.equal(tasks.length,10);assert.ok(context.course.tickets.slice(1).every(t=>!t.practice?.length));
+assert.equal(tasks.length,10);assert.ok(context.course.tickets.slice(2).every(t=>!t.practice?.length));
 assert.deepEqual(Array.from(tasks,t=>t.id),[1,2,3,4,5,6,7,8,9,10]);
 assert.ok(tasks.every(t=>!t.solution&&!t.hint));
 // Derive the answer key independently, including exhaustive small cases.
@@ -38,10 +38,22 @@ for(const [i,task] of tasks.entries()) {
 assert.equal(check(tasks[0],{answer:'no',reason:' '}),'reason');
 for(const answer of ['28abc','1/0','2+26','28.5','-28','0x1c','1e999']) assert.equal(check(tasks[1],{answer,reason:''}),'invalid');
 assert.equal(check(tasks[3],{answer:'30 240',reason:''}),'correct');
-const payload={version:1,tasks:{'1:2':{answer:'28',reason:'',checked:true,completed:true}}};
+const secondTasks = context.course.tickets[1].practice;
+const secondAnswers = [60, 36, false, 44, 90, 76, false, 25, 240, 504, 26];
+assert.deepEqual(Array.from(secondTasks, t => t.id), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+assert.deepEqual(Array.from(secondTasks, t => t.answer), secondAnswers);
+for (const [i, task] of secondTasks.entries()) {
+  const answer = task.type === 'boolean' ? 'no' : String(secondAnswers[i]);
+  assert.equal(check(task, {answer, reason:'0,2 + 0,3 + 0,4 = 0,9'}), 'correct');
+  const wrong = task.type === 'boolean' ? 'yes' : String(secondAnswers[i] + 1);
+  assert.equal(check(task, {answer:wrong, reason:'0,2 + 0,3 + 0,4 = 0,9'}), 'wrong');
+}
+assert.equal(check(secondTasks[2], {answer:'no', reason:''}), 'reason');
+const payload={version:1,tasks:{'1:2':{answer:'28',reason:'',checked:true,completed:true},'2:2':{answer:'36',reason:'',checked:true,completed:true}}};
 store.set('probability_practice_v1',JSON.stringify(payload));
 assert.equal(api.exportProgress().tasks['1:2'].answer,'28');
-assert.deepEqual(JSON.parse(JSON.stringify(api.stats(context.course.tickets))),{total:10,solved:1});
+assert.equal(api.exportProgress().tasks['2:2'].answer,'36');
+assert.deepEqual(JSON.parse(JSON.stringify(api.stats(context.course.tickets))),{total:21,solved:2});
 assert.throws(()=>api.validateProgress({...payload,tasks:{'1:2':{answer:{},checked:true,completed:true}}}));
 assert.equal(Object.keys(api.normalizeProgress({tasks:{'__proto__':{},bad:{},'1:2':null}}).tasks).length,0);
-console.log('PASS: ten supplied problems, independently verified answers, strict checking, proof boundary, saved progress and validation');
+console.log('PASS: both practice tickets, answers, strict checking, proof boundary, saved progress and validation');
