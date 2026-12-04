@@ -1,4 +1,4 @@
-const CACHE = 'urfupobeda-notebook-v29';
+const CACHE = 'urfupobeda-notebook-v30';
 const SHELL = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const SHELL = [
   './src/app/app.js',
   './src/app/ux-enhancements.js',
   './src/app/course-navigation.js',
+  './src/app/review-notifications.js',
   './src/app/probability.js',
   './src/app/probability-practice.js',
   './src/app/ticket-copy.js',

@@ -115,6 +115,7 @@ function commitProgressBatch(changes, preferences = {}) {
     throw error;
   }
   if (!_skipSync) scheduleFirestoreSync();
+  globalThis.ReviewNotifications?.refresh(keys);
 }
 function saveToStorage(key, value) {
   if (SYNC_KEYS.includes(key)) commitProgressBatch({ [key]: value }); else safeSetItem(key, value);
@@ -155,6 +156,7 @@ function mergeRemoteData(remote) {
 // ── Reinit (with try/finally to prevent _skipSync leak) ───────────
 function reinitApp() {
   const run = async () => {
+  globalThis.ReviewNotifications?.refresh();
   if (typeof _reinitCallback === 'function') {
     try {
       _skipSync = true;

@@ -169,14 +169,14 @@
     if (course.id === 'probability') {
       const [view, id] = String(target || 'tickets').split(':');
       await window.ProbabilityCourse.open(view, id);
-      if (id) return;
+      if (id) return view === 'tickets' ? document.querySelector(`#probability-ticket-list > [data-item-id="${Number(id)}"]`) : null;
     } else if (course.id === 'semester2') {
       document.querySelector('[data-tab="exam"]').click();
       await frames();
       document.querySelector('#list [data-filter="all"]')?.click();
       if (target !== '') {
         goToTicket(Number(target));
-        return;
+        return document.querySelector(`#list > .ticket[data-idx="${target}"]`);
       }
     } else if (['semester1', 'integrals', 'discrete'].includes(course.id)) {
       if (course.id === 'integrals') await window.DataLoader.load('semester1');
@@ -187,7 +187,7 @@
         const ticket = document.querySelector(`#semester1-agidu-list > .ticket[data-idx="${target}"]`);
         if (ticket && ticket.querySelector('.cheatsheet').style.display !== 'block') ticket.click();
         ticket?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return;
+        return ticket;
       }
       if (course.id === 'integrals' && target !== '') {
         const content = document.getElementById(`section-${target}-content`);
@@ -363,7 +363,23 @@
     nav.append(empty);
     const observer = new MutationObserver(refresh);
     document.querySelectorAll('.tab-pane, #semester1-pane > .sub-tab-pane').forEach(pane => observer.observe(pane, { attributes: true, attributeFilter: ['class'] }));
-    window.CourseNavigation = { refresh };
+    window.CourseNavigation = {
+      refresh,
+      async openTicket(courseId, id) {
+        const course = courses.find(item => item.id === courseId);
+        if (courseId === 'semester2' && localStorage.getItem('exam_manager_v9') !== JSON.stringify(state)) {
+          initState();
+          lastAction = null;
+        } else if (courseId === 'semester1' && localStorage.getItem('semester1_progress') !== JSON.stringify(semester1State)) {
+          await initSemester1State();
+          semester1LastAction = null;
+        }
+        const target = courseId === 'probability' ? `tickets:${id}` : id;
+        const ticket = await navigate(course, target);
+        window.closeMobileSidebarAfterNavigation?.();
+        return ticket;
+      }
+    };
     refresh();
   }
 

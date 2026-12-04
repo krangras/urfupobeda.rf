@@ -11,8 +11,8 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <link rel="preconnect" href="https://www.gstatic.com">
     <link rel="preconnect" href="https://firebasestorage.googleapis.com">
-    <link rel="stylesheet" href="assets/css/style.css?v=28">
-<link rel="stylesheet" href="assets/css/ux-overrides.css?v=19">
+    <link rel="stylesheet" href="assets/css/style.css?v=29">
+<link rel="stylesheet" href="assets/css/ux-overrides.css?v=20">
     <link rel="stylesheet" href="assets/css/probability.css?v=6">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -20,12 +20,21 @@
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-    <script>try{if('serviceWorker'in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js?v=29').catch(()=>{})}}catch(e){}</script>
+    <script>try{if('serviceWorker'in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js?v=30').catch(()=>{})}}catch(e){}</script>
 </head>
 <body>
 <div class="container">
     <div class="header-buttons">
-        <div class="theme-btn" onclick="toggleTheme()" id="theme-btn" title="Переключить тему"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
+        <button type="button" class="header-icon-btn" id="review-notifications-toggle" aria-label="Уведомления" aria-expanded="false" aria-controls="review-notifications-panel" title="Уведомления">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+            <span class="review-notifications-dot" hidden></span>
+        </button>
+        <section class="review-notifications-panel" id="review-notifications-panel" aria-labelledby="review-notifications-title" hidden>
+            <h2 id="review-notifications-title">Уведомления</h2>
+            <p id="review-notifications-message">Нет билетов к повторению.</p>
+            <ul id="review-notifications-list" hidden></ul>
+        </section>
+        <button type="button" class="header-icon-btn" onclick="toggleTheme()" id="theme-btn" aria-label="Переключить тему" title="Переключить тему"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
     </div>
     <div class="hero-stamp" role="img" aria-label="Гаджетники запрещены">
         <svg class="hero-stamp-icon" viewBox="0 0 48 48" aria-hidden="true">
@@ -212,8 +221,8 @@
 
 <script src="src/app/storage.js?v=1"></script>
 <script src="src/auth/firebase-init.js?v=1"></script>
-<script src="src/auth/firebase-auth.js?v=4"></script>
-<script src="src/auth/firebase-sync.js?v=5"></script>
+<script src="src/auth/firebase-auth.js?v=5"></script>
+<script src="src/auth/firebase-sync.js?v=6"></script>
 <script src="src/app/data-loader.js?v=9"></script>
 <script src="src/app/app.js?v=52"></script>
 <script src="src/app/backups.js?v=3"></script>
@@ -221,6 +230,7 @@
 <script src="src/app/probability.js?v=8"></script>
 <script src="src/app/ticket-copy.js?v=2"></script>
     <script src="src/app/ux-enhancements.js?v=16"></script>
-<script src="src/app/course-navigation.js?v=9"></script>
+<script src="src/app/course-navigation.js?v=10"></script>
+<script src="src/app/review-notifications.js?v=1"></script>
 </body>
 </html>

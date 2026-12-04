@@ -1,41 +1,23 @@
 let authUser = null;
 let _profileData = { avatar: '', group: '' };
+const authProfileIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/></svg>';
 
 (function injectAuthStyles() {
   var style = document.createElement('style');
   style.textContent = `
-    .auth-container {
-      position: relative;
-      display: flex;
-      align-items: center;
+    .auth-toggle-avatar, .auth-toggle-initial {
+      width: var(--header-glyph-size); height: var(--header-glyph-size); border-radius: 50%;
     }
-    .auth-toggle {
-      width: 40px; height: 40px; border-radius: 50%;
-      background: var(--paper-alt); border: 2px solid var(--ring);
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer; font-size: 1.1rem; color: var(--ink, #333);
-      transition: all .2s ease;
-      box-shadow: 0 2px 8px var(--shadow);
-      overflow: hidden;
-    }
-    .auth-toggle:hover { transform: scale(1.1); box-shadow: 0 4px 16px var(--shadow); }
-    .auth-toggle.logged-in {
-      width: auto; border-radius: 20px; padding: 4px 12px 4px 4px; gap: 8px;
-      font-size: 0.75rem; font-family: var(--font-print);
-    }
-    .auth-toggle.logged-in:hover { transform: none; }
     .auth-toggle-avatar {
-      width: 32px; height: 32px; border-radius: 50%;
-      object-fit: cover; flex-shrink: 0;
+      object-fit: cover;
     }
     .auth-toggle-initial {
-      width: 32px; height: 32px; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
-      font-size: 14px; font-weight: bold; color: #fff; flex-shrink: 0;
+      font: bold 12px/1 var(--font-print); color: #fff;
     }
     .auth-dropdown {
       display: none;
-      position: absolute; top: 48px; right: 0; z-index: 500;
+      position: absolute; top: calc(var(--header-icon-size) + 8px); right: 0; z-index: 500;
       background: var(--paper); border: 1px solid var(--ring);
       border-radius: 12px; padding: 16px;
       box-shadow: 0 8px 32px var(--shadow);
@@ -247,7 +229,7 @@ let _profileData = { avatar: '', group: '' };
     .profile-msg.err { color: var(--ink-red, #c0392b); }
 
     @media (max-width: 420px) {
-      .auth-dropdown { min-width: 220px; right: -10px; }
+      .auth-dropdown { min-width: min(260px, calc(100vw - 32px)); }
       .profile-modal { padding: 20px 18px; }
       .profile-stats { grid-template-columns: 1fr; }
     }
@@ -281,12 +263,16 @@ function getAuthContainer() {
 function getAuthToggle() {
   var btn = document.getElementById('auth-toggle');
   if (!btn) {
-    btn = document.createElement('div');
+    btn = document.createElement('button');
     btn.id = 'auth-toggle';
-    btn.className = 'auth-toggle';
-    btn.innerHTML = '&#128100;';
+    btn.type = 'button';
+    btn.className = 'header-icon-btn auth-toggle';
+    btn.innerHTML = authProfileIcon;
     btn.title = 'Войти';
-    btn.onclick = function (e) { e.stopPropagation(); toggleAuthDropdown(); };
+    btn.setAttribute('aria-label', btn.title);
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', 'auth-dropdown');
+    btn.onclick = toggleAuthDropdown;
     getAuthContainer().appendChild(btn);
   }
   return btn;
@@ -305,10 +291,9 @@ function getAuthDropdown() {
 
 function toggleAuthDropdown() {
   var dd = getAuthDropdown();
-  if (dd.classList.contains('open')) {
-    dd.classList.remove('open');
-  } else {
-    dd.classList.add('open');
+  var open = dd.classList.toggle('open');
+  getAuthToggle().setAttribute('aria-expanded', String(open));
+  if (open) {
     var ei = dd.querySelector('#auth-email');
     if (ei) ei.focus();
   }
@@ -316,7 +301,10 @@ function toggleAuthDropdown() {
 
 function closeAuthDropdown() {
   var dd = document.getElementById('auth-dropdown');
-  if (dd) dd.classList.remove('open');
+  if (dd) {
+    dd.classList.remove('open');
+    getAuthToggle().setAttribute('aria-expanded', 'false');
+  }
 }
 
 /* ── Auth form HTML ───────────────────────────────── */
@@ -371,17 +359,15 @@ function updateAuthUI(user) {
   var dd = getAuthDropdown();
 
   if (user) {
-    toggle.classList.add('logged-in');
-    toggle.title = '';
+    toggle.title = 'Профиль';
     _updateToggleAvatar(user);
-    toggle.insertAdjacentHTML('beforeend', ' <span>' + escapeHTML((user.email || '').split('@')[0]) + '</span>');
     dd.innerHTML = buildUserInfoHTML(user);
   } else {
-    toggle.classList.remove('logged-in');
-    toggle.innerHTML = '&#128100;';
+    toggle.innerHTML = authProfileIcon;
     toggle.title = 'Войти';
     dd.innerHTML = buildAuthFormHTML();
   }
+  toggle.setAttribute('aria-label', toggle.title);
 }
 
 /* ── Auth messages ────────────────────────────────── */
